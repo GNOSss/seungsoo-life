@@ -3,11 +3,9 @@
 import { useState } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { ImportanceBadge } from "./ImportanceBadge"
 import type { TodoItemRow } from "./sortTodoItems"
 import { getKoreanWeekday, formatYymmdd, formatHm, isPastDate } from "@/lib/utils/diary-todo-date"
 import { updateTodoItem } from "@/lib/actions/diary-todo-items"
-import type { TodoItemImportance } from "@/lib/validators/diary-todo-items"
 
 export function TodoCard({ item }: { item: TodoItemRow }) {
   const [editing, setEditing] = useState(false)
@@ -23,25 +21,34 @@ export function TodoCard({ item }: { item: TodoItemRow }) {
     updateTodoItem({ id: item.id, title: trimmed })
   }
 
-  const cycleImportance = (next: TodoItemImportance) => {
-    updateTodoItem({ id: item.id, importance: next })
-  }
-
   const past = item.item_date ? isPastDate(item.item_date) : false
   const hasSchedule = item.item_date !== null
 
   return (
     <div className="border-b border-neutral-100 px-2 py-2 md:hidden">
-      <div className="flex items-center justify-between">
-        <ImportanceBadge importance={item.importance} onCycle={cycleImportance} />
-        {hasSchedule && (
-          <span className="text-xs text-neutral-500">
-            <span className={cn("font-bold tabular-nums", past && "text-red-600")}>
-              {formatYymmdd(item.item_date!)}
+      <div className="flex items-center justify-between gap-2">
+        {hasSchedule ? (
+          <span
+            className={cn(
+              "text-base font-bold tabular-nums text-neutral-900",
+              past && "text-red-600"
+            )}
+          >
+            {formatYymmdd(item.item_date!)}
+            <span className="ml-0.5 text-sm font-semibold">
+              ({getKoreanWeekday(item.item_date!)})
             </span>
-            ({getKoreanWeekday(item.item_date!)})
-            {item.item_time ? ` ${formatHm(item.item_time)}` : ""}
+            {item.item_time && (
+              <span className="ml-1.5 text-sm font-semibold">
+                {formatHm(item.item_time)}
+              </span>
+            )}
           </span>
+        ) : (
+          <span className="text-base font-bold text-neutral-400">-</span>
+        )}
+        {item.target && (
+          <span className="truncate text-xs text-neutral-500">👤 {item.target}</span>
         )}
       </div>
 
@@ -70,21 +77,11 @@ export function TodoCard({ item }: { item: TodoItemRow }) {
         </button>
       )}
 
-      {item.target && (
-        <div className="mt-1 flex items-center justify-between">
-          <span className="text-xs text-neutral-500">👤 {item.target}</span>
-          <Link href={`/diary/notes/${item.id}`} className="text-xs text-neutral-400">
-            상세 ⋯
-          </Link>
-        </div>
-      )}
-      {!item.target && (
-        <div className="mt-1 flex justify-end">
-          <Link href={`/diary/notes/${item.id}`} className="text-xs text-neutral-400">
-            상세 ⋯
-          </Link>
-        </div>
-      )}
+      <div className="mt-1 flex justify-end">
+        <Link href={`/diary/notes/${item.id}`} className="text-xs text-neutral-400">
+          상세 ⋯
+        </Link>
+      </div>
     </div>
   )
 }

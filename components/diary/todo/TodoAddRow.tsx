@@ -2,14 +2,12 @@
 
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
-import { ImportanceBadge } from "./ImportanceBadge"
 import { addTodoItem } from "@/lib/actions/diary-todo-items"
-import type { TodoItemImportance, TodoItemKind } from "@/lib/validators/diary-todo-items"
+import type { TodoItemKind } from "@/lib/validators/diary-todo-items"
 import { getKoreanWeekday } from "@/lib/utils/diary-todo-date"
 import { toast } from "sonner"
 
 type Draft = {
-  importance: TodoItemImportance
   item_date: string
   item_time: string
   target: string
@@ -17,7 +15,6 @@ type Draft = {
 }
 
 const EMPTY_DRAFT: Draft = {
-  importance: "mid",
   item_date: "",
   item_time: "",
   target: "",
@@ -35,7 +32,7 @@ export function TodoAddRow({ kind }: { kind: TodoItemKind }) {
     startTransition(async () => {
       const result = await addTodoItem({
         kind,
-        importance: draft.importance,
+        importance: "mid",
         item_date: draft.item_date || null,
         item_time: draft.item_time || null,
         target: draft.target || null,
@@ -46,7 +43,7 @@ export function TodoAddRow({ kind }: { kind: TodoItemKind }) {
         toast.error(result.error)
         return
       }
-      setDraft({ ...EMPTY_DRAFT, importance: draft.importance })
+      setDraft(EMPTY_DRAFT)
     })
   }
 
@@ -62,14 +59,7 @@ export function TodoAddRow({ kind }: { kind: TodoItemKind }) {
 
   return (
     <div className="space-y-2 border-t border-neutral-100 px-2 py-2">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[56px_1fr_36px_1fr_1fr_2fr]">
-        <div className="min-w-0">
-          <label className="mb-1 block text-[10px] text-neutral-400 md:hidden">중요도</label>
-          <ImportanceBadge
-            importance={draft.importance}
-            onCycle={(next) => setDraft({ ...draft, importance: next })}
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_36px_1fr_1fr_2fr]">
         <div className="min-w-0">
           <label className="mb-1 block text-[10px] text-neutral-400 md:hidden">날짜</label>
           <input
