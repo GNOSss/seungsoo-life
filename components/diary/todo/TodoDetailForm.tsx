@@ -5,15 +5,12 @@ import { useRouter } from "next/navigation"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { Button } from "@/components/ui/button"
-import { ImportanceBadge } from "./ImportanceBadge"
 import type { TodoItemRow } from "./sortTodoItems"
 import { getKoreanWeekday, formatHm } from "@/lib/utils/diary-todo-date"
 import { updateTodoItem, deleteTodoItem } from "@/lib/actions/diary-todo-items"
-import type { TodoItemImportance } from "@/lib/validators/diary-todo-items"
 import { toast } from "sonner"
 
 type Draft = {
-  importance: TodoItemImportance
   item_date: string
   item_time: string
   target: string
@@ -23,7 +20,6 @@ type Draft = {
 
 function toDraft(item: TodoItemRow): Draft {
   return {
-    importance: item.importance,
     item_date: item.item_date ?? "",
     item_time: item.item_time ? formatHm(item.item_time) : "",
     target: item.target ?? "",
@@ -50,7 +46,6 @@ export function TodoDetailForm({ item }: { item: TodoItemRow }) {
     startTransition(async () => {
       const result = await updateTodoItem({
         id: item.id,
-        importance: draft.importance,
         item_date: draft.item_date || null,
         item_time: draft.item_time || null,
         target: draft.target || null,
@@ -81,14 +76,6 @@ export function TodoDetailForm({ item }: { item: TodoItemRow }) {
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-bold">항목 상세</h1>
-
-      <div>
-        <label className="mb-1 block text-xs text-neutral-500">중요도</label>
-        <ImportanceBadge
-          importance={draft.importance}
-          onCycle={(next) => setDraft({ ...draft, importance: next })}
-        />
-      </div>
 
       <div className="grid grid-cols-3 gap-3">
         <div className="min-w-0 overflow-hidden">
